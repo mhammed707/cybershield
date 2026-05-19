@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-key="guidelines_title">إرشادات الاستخدام</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body { background-size: cover; background-attachment: fixed; background-position: center; direction: rtl; color: #333; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; position: fixed; top: 0; width: 100%; background: rgba(0,0,0,0.7); padding: 15px 40px; z-index: 1000; }
+        .navbar .logo { width: 120px; }
+        .navbar ul { list-style: none; display: flex; gap: 20px; }
+        .navbar ul li { display: inline; }
+        .navbar ul li a { text-decoration: none; color: white; font-size: 16px; font-weight: bold; transition: 0.3s; padding: 8px 12px; border-radius: 5px; }
+        .navbar ul li a:hover { background: rgba(255,255,255,0.2); }
+        .login-btn { background: white; padding: 8px 15px; border-radius: 20px; font-size: 14px; font-weight: bold; color: #3b3b4f; text-decoration: none; transition: 0.3s; box-shadow: 2px 2px 5px rgba(0,0,0,0.2); }
+        .login-btn:hover { background: #e0e0e0; transform: scale(1.05); }
+        #languageSelect { margin-left: 20px; padding: 5px; border-radius: 5px; font-size: 14px; }
+        .container { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 120px 20px 40px; }
+        .guidelines-box { background: linear-gradient(to right, #3b3b4f, #a2a0b8); padding: 30px; border-radius: 10px; width: 100%; max-width: 800px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); color: white; }
+        .guidelines-box h1 { font-size: 24px; margin-bottom: 20px; text-align: center; }
+        .guidelines-box h2 { font-size: 20px; margin: 25px 0 15px; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 8px; }
+        .guidelines-box p { margin-bottom: 15px; line-height: 1.6; }
+        .guidelines-box ul, .guidelines-box ol { margin: 15px 0; padding-right: 25px; }
+        .guidelines-box li { margin-bottom: 10px; line-height: 1.6; }
+        .result-example { background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; margin: 15px 0; }
+        .safe { color: #4CAF50; font-weight: bold; }
+        .warning { color: #ff9900; font-weight: bold; }
+        .danger { color: #ff4444; font-weight: bold; }
+        .high-danger { color: #ff0000; font-weight: bold; }
+        .tips-box { background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; margin-top: 25px; }
+        .back-to-home { display: block; text-align: center; margin-top: 30px; color: white; text-decoration: underline; }
+        
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; padding: 10px 20px; }
+            .navbar ul { flex-direction: column; gap: 10px; text-align: center; margin-top: 10px; }
+            .logo { width: 50px; }
+            .container { padding-top: 160px; }
+        }
+    </style>
+</head>
+<body style="background: url('/static/bg1.png') no-repeat center center fixed; background-size: cover;">
+    <nav class="navbar">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo">
+        <ul>
+            <li><a href="index.html" data-key="nav_home" data-description="الانتقال إلى الصفحة الرئيسية">الرئيسية</a></li>
+            <li><a href="url_check.html" data-key="nav_url" data-description="فحص الروابط المشبوهة">فحص الروابط</a></li>
+            <li><a href="email.html" data-key="nav_email" data-description="تحليل رسائل البريد الإلكتروني">فحص البريد</a></li>
+            <li><a href="assistant.html" data-key="nav_assistant" data-description="مساعد الطوارئ الذكي">مساعد الطوارئ</a></li>
+            <li><a href="about.html" data-key="nav_about" data-description="معلومات عن الأداة">معلومات</a></li>
+            <li><a href="contactus.html" data-key="nav_contact" data-description="التواصل مع فريق الدعم">اتصل بنا</a></li>
+        </ul>
+        <div>
+            <a id="auth-button" href="login.html" class="login-btn" data-key="nav_login">تسجيل دخول</a>
+            <select id="languageSelect">
+                <option value="ar" selected>العربية</option>
+                <option value="en">English</option>
+            </select>
+            <button id="muteToggle" style="margin-left: 15px; background: none; border: none; cursor: pointer;">
+                <div style="background-color: white; padding: 5px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                    <img id="muteIcon" src="{{ url_for('static', filename='unmute-icon.png') }}" alt="Mute" width="20" height="20" />
+                </div>
+            </button>             
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="guidelines-box">
+            <h1 data-key="guidelines_title" data-description="العنوان الرئيسي لصفحة الإرشادات">إرشادات الاستخدام</h1>
+            
+            <h2 data-key="guidelines_intro_title">مقدمة</h2>
+            <p data-key="guidelines_intro_text">
+                مرحباً بك في أداة كشف التصيد الإلكتروني. هذه الأداة مصممة لمساعدتك في تحديد ما إذا كان رابط أو بريد إلكتروني مشبوهاً أو يحتوي على محاولة تصيد. اتبع الإرشادات أدناه للحصول على أفضل النتائج.
+            </p>
+            
+            <h2 data-key="url_check_title">فحص الروابط</h2>
+            <p data-key="url_check_text">
+                استخدم هذه الأداة للتحقق من أمان الروابط قبل النقر عليها أو مشاركتها.
+            </p>
+            <ol data-key="url_check_steps">
+                <li>انتقل إلى صفحة "فحص الروابط" من القائمة الرئيسية.</li>
+                <li>الصق الرابط الذي تريد فحصه في مربع النص.</li>
+                <li>انقر على زر "فحص الرابط" وانتظر حتى تكتمل عملية الفحص.</li>
+                <li>اقرأ النتيجة وتصرف بناءً عليها.</li>
+            </ol>
+            
+            <h3 data-description="فهم نتائج فحص الروابط" data-key="url_results_title">فهم نتائج فحص الروابط</h3>
+
+            <div data-description= "الرابط آمن! نسبة الأمان: 98.50% هذا يعني أن الرابط آمن ويمكنك الوثوق به. لم يتم اكتشاف أية مخاطر." class="result-example">
+                <p><span class="safe" data-key="url_result_safe">✅ الرابط آمن! نسبة الأمان: 98.50%</span></p>
+                <p data-key="url_result_safe_desc">هذا يعني أن الرابط آمن ويمكنك الوثوق به. لم يتم اكتشاف أية مخاطر.</p>
+            </div>
+
+            <div data-description="الرابط مشبوه! نسبة الأمان: 92.30% هذا يعني أن هناك بعض العلامات المشبوهة في الرابط. توخى الحذر قبل النقر عليه أو مشاركته."class="result-example">
+                <p><span class="warning" data-key="url_result_warning">⚠️ الرابط مشبوه! نسبة الأمان: 92.30%</span></p>
+                <p data-key="url_result_warning_desc">هذا يعني أن هناك بعض العلامات المشبوهة في الرابط. توخى الحذر قبل النقر عليه أو مشاركته.</p>
+            </div>
+
+            <div data-description="الرابط غير آمن! نسبة الأمان: 75.50% هذا يعني أن الرابط يُعتبر ضاراً من قبل العديد من محركات الأمان. تجنب النقر عليه أو مشاركته." class="result-example">
+                <p><span class="danger" data-key="url_result_danger">⚠️ الرابط غير آمن! نسبة الأمان: 75.50%</span></p>
+                <p data-key="url_result_danger_desc">هذا يعني أن الرابط يُعتبر ضاراً من قبل العديد من محركات الأمان. تجنب النقر عليه أو مشاركته.</p>
+            </div>
+            
+            <h2 data-description="فحص البريد الإلكتروني" data-key="email_check_title">فحص البريد الإلكتروني</h2>
+
+            <p data-description="استخدم هذه الأداة للتحقق من محتوى البريد الإلكتروني للكشف عن محاولات التصيد أو الاحتيال." data-key="email_check_text">
+                استخدم هذه الأداة للتحقق من محتوى البريد الإلكتروني للكشف عن محاولات التصيد أو الاحتيال.
+            </p>
+
+            <ol data-key="email_check_steps" data-description="قائمة خطوات فحص محتوى البريد الإلكتروني">
+                <li data-description="الدخول إلى صفحة فحص البريد الإلكتروني من القائمة الرئيسية">انتقل إلى صفحة "فحص البريد الإلكتروني" من القائمة الرئيسية.</li>
+                <li data-description="إدخال محتوى البريد الإلكتروني المشبوه في مربع النص">الصق محتوى البريد الإلكتروني المشبوه في مربع النص.</li>
+                <li data-description="الضغط على زر فحص البريد الإلكتروني وانتظار النتيجة">انقر على زر "فحص البريد" وانتظر حتى تكتمل عملية الفحص.</li>
+                <li data-description="قراءة نتيجة الفحص والتفسير المتعلق بها">اقرأ النتيجة والتفسير المرتبط بها.</li>
+            </ol>
+            
+            <h3 data-description="فهم نتائج فحص البريد الإلكتروني" data-key="email_results_title">فهم نتائج فحص البريد الإلكتروني</h3>
+            <div class="result-example">
+                <p><span data-description="البريد الإلكتروني آمن! درجة الخطر: 2.10/10" class="safe" data-key="email_result_safe">✅ البريد الإلكتروني آمن! درجة الخطر: 2.10/10</span></p>
+                <p data-description="هذا يعني أن البريد الإلكتروني لا يحتوي على مؤشرات للاحتيال أو التصيد." data-key="email_result_safe_desc">هذا يعني أن البريد الإلكتروني لا يحتوي على مؤشرات للاحتيال أو التصيد.</p>
+            </div>
+
+            <div class="result-example">
+                <p><span data-description="البريد الإلكتروني قد يكون مشبوه! درجة الخطر: 4.50/10" class="warning" data-key="email_result_warning">⚠️ البريد الإلكتروني قد يكون مشبوه! درجة الخطر: 4.50/10</span></p>
+                <p data-description="هذا يعني أن هناك بعض المؤشرات المشبوهة في البريد الإلكتروني. توخى الحذر عند التعامل معه." data-key="email_result_warning_desc">هذا يعني أن هناك بعض المؤشرات المشبوهة في البريد الإلكتروني. توخى الحذر عند التعامل معه.</p>
+            </div>
+
+            <div class="result-example">
+                <p><span data-description="البريد الإلكتروني مشبوه! درجة الخطر: 6.20/10" class="danger" data-key="email_result_danger">⚠️ البريد الإلكتروني مشبوه! درجة الخطر: 6.20/10</span></p>
+                <p data-description="هذا يعني أن البريد الإلكتروني يحتوي على مؤشرات قوية للاحتيال أو التصيد. تجنب النقر على الروابط أو فتح المرفقات." data-key="email_result_danger_desc">هذا يعني أن البريد الإلكتروني يحتوي على مؤشرات قوية للاحتيال أو التصيد. تجنب النقر على الروابط أو فتح المرفقات.</p>
+            </div>
+            
+            <div class="result-example">
+                <p><span data-description= "البريد الإلكتروني خطير جداً! درجة الخطر: 8.70/10" class="high-danger" data-key="email_result_high_danger">⚠️ البريد الإلكتروني خطير جداً! درجة الخطر: 8.70/10</span></p>
+                <p data-description="هذا يعني أن البريد الإلكتروني خطير للغاية وهو محاولة تصيد. لا تتفاعل معه نهائياً وقم بإبلاغ مزود البريد الإلكتروني الخاص بك." data-key="email_result_high_danger_desc">هذا يعني أن البريد الإلكتروني خطير للغاية وهو محاولة تصيد. لا تتفاعل معه نهائياً وقم بإبلاغ مزود البريد الإلكتروني الخاص بك.</p>
+            </div>
+            
+            <div class="tips-box">
+                <h2 data-description="نصائح عامة للأمان الإلكتروني" data-key="safety_tips_title">نصائح عامة للأمان الإلكتروني</h2>
+                <ul data-key="safety_tips_list" data-description="قائمة نصائح عامة للأمان الإلكتروني">
+                    <li data-description="تجنب النقر على الروابط من مصادر غير موثوقة">لا تنقر أبداً على روابط من مصادر غير معروفة.</li>
+                    <li data-description="التحقق من عنوان URL لتفادي المواقع المزيفة">تحقق دائماً من عنوان URL بعناية قبل إدخال أي معلومات شخصية أو حساسة.</li>
+                    <li data-description="الحذر من الرسائل التي تطلب معلومات خاصة">توخ الحذر من رسائل البريد الإلكتروني التي تطلب معلومات شخصية أو مالية.</li>
+                    <li data-description="الانتباه للأخطاء التي قد تشير إلى احتيال">ابحث عن علامات التحذير مثل الأخطاء الإملائية أو النحوية أو شعارات الشركات غير الدقيقة.</li>
+                    <li data-description="عدم فتح المرفقات من مرسلين غير معروفين">لا تفتح مرفقات البريد الإلكتروني من مرسلين غير معروفين.</li>
+                    <li data-description="كن حذراً من العروض الخادعة التي تبدو مغرية جداً">إذا كان البريد الإلكتروني يحتوي على عرض يبدو جيداً جداً لدرجة يصعب تصديقها، فمن المحتمل أنه كذلك.</li>
+                    <li data-description="التحقق من النطاق الرئيسي للمواقع لتفادي الاحتيال">تحقق من النطاق الرئيسي للروابط وليس فقط الأسماء الفرعية.</li>
+                </ul>                  
+            </div>
+            
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='auth.js') }}"></script>
+
+    <script>
+        // Global audio state
+        window.isMuted = false;
+
+        const muteToggleBtn = document.getElementById("muteToggle");
+        const muteIcon = document.getElementById("muteIcon");
+
+        muteToggleBtn.addEventListener("click", () => {
+            window.isMuted = !window.isMuted;
+
+            // Change icon based on state
+            muteIcon.src = window.isMuted ? "mute-icon.png" : "unmute-icon.png";
+            muteIcon.alt = window.isMuted ? "Unmute" : "Mute";
+
+            // Optional: Trigger a custom event if hover_audio.js is listening
+            const event = new CustomEvent("audioToggle", { detail: { isMuted: window.isMuted } });
+            window.dispatchEvent(event);
+        });
+        // This function is assumed to be defined in auth.js to update the login/auth button
+        updateAuthButton();
+
+        // Translation dictionary with keys for both Arabic (ar) and English (en)
+        const translations = {
+            ar: {
+                nav_home: "الرئيسية",
+                nav_url: "فحص الروابط",
+                nav_email: "فحص البريد",
+                nav_assistant: "مساعد الطوارئ",
+                nav_about: "معلومات",
+                nav_contact: "اتصل بنا",
+                nav_login: "تسجيل دخول",
+                guidelines_title: "إرشادات الاستخدام",
+                guidelines_intro_title: "مقدمة",
+                guidelines_intro_text: "مرحباً بك في أداة كشف التصيد الإلكتروني. هذه الأداة مصممة لمساعدتك في تحديد ما إذا كان رابط أو بريد إلكتروني مشبوهاً أو يحتوي على محاولة تصيد. اتبع الإرشادات أدناه للحصول على أفضل النتائج.",
+                url_check_title: "فحص الروابط",
+                url_check_text: "استخدم هذه الأداة للتحقق من أمان الروابط قبل النقر عليها أو مشاركتها.",
+                url_check_steps: [
+                    "انتقل إلى صفحة \"فحص الروابط\" من القائمة الرئيسية.",
+                    "الصق الرابط الذي تريد فحصه في مربع النص.",
+                    "انقر على زر \"فحص الرابط\" وانتظر حتى تكتمل عملية الفحص.",
+                    "اقرأ النتيجة وتصرف بناءً عليها."
+                ],
+                url_results_title: "فهم نتائج فحص الروابط",
+                url_result_safe: "✅ الرابط آمن! نسبة الأمان: 98.50%",
+                url_result_safe_desc: "هذا يعني أن الرابط آمن ويمكنك الوثوق به. لم يتم اكتشاف أية مخاطر.",
+                url_result_warning: "⚠️ الرابط مشبوه! نسبة الأمان: 92.30%",
+                url_result_warning_desc: "هذا يعني أن هناك بعض العلامات المشبوهة في الرابط. توخى الحذر قبل النقر عليه أو مشاركته.",
+                url_result_danger: "⚠️ الرابط غير آمن! نسبة الأمان: 75.50%",
+                url_result_danger_desc: "هذا يعني أن الرابط يُعتبر ضاراً من قبل العديد من محركات الأمان. تجنب النقر عليه أو مشاركته.",
+                email_check_title: "فحص البريد الإلكتروني",
+                email_check_text: "استخدم هذه الأداة للتحقق من محتوى البريد الإلكتروني للكشف عن محاولات التصيد أو الاحتيال.",
+                email_check_steps: [
+                    "انتقل إلى صفحة \"فحص البريد الإلكتروني\" من القائمة الرئيسية.",
+                    "الصق محتوى البريد الإلكتروني المشبوه في مربع النص.",
+                    "انقر على زر \"فحص البريد\" وانتظر حتى تكتمل عملية الفحص.",
+                    "اقرأ النتيجة والتفسير المرتبط بها."
+                ],
+                email_results_title: "فهم نتائج فحص البريد الإلكتروني",
+                email_result_safe: "✅ البريد الإلكتروني آمن! درجة الخطر: 2.10/10",
+                email_result_safe_desc: "هذا يعني أن البريد الإلكتروني لا يحتوي على مؤشرات للاحتيال أو التصيد.",
+                email_result_warning: "⚠️ البريد الإلكتروني قد يكون مشبوه! درجة الخطر: 4.50/10",
+                email_result_warning_desc: "هذا يعني أن هناك بعض المؤشرات المشبوهة في البريد الإلكتروني. توخى الحذر عند التعامل معه.",
+                email_result_danger: "⚠️ البريد الإلكتروني مشبوه! درجة الخطر: 6.20/10",
+                email_result_danger_desc: "هذا يعني أن البريد الإلكتروني يحتوي على مؤشرات قوية للاحتيال أو التصيد. تجنب النقر على الروابط أو فتح المرفقات.",
+                email_result_high_danger: "⚠️ البريد الإلكتروني خطير جداً! درجة الخطر: 8.70/10",
+                email_result_high_danger_desc: "هذا يعني أن البريد الإلكتروني خطير للغاية وهو محاولة تصيد. لا تتفاعل معه نهائياً وقم بإبلاغ مزود البريد الإلكتروني الخاص بك.",
+                safety_tips_title: "نصائح عامة للأمان الإلكتروني",
+                safety_tips_list: [
+                    "لا تنقر أبداً على روابط من مصادر غير معروفة.",
+                    "تحقق دائماً من عنوان URL بعناية قبل إدخال أي معلومات شخصية أو حساسة.",
+                    "توخ الحذر من رسائل البريد الإلكتروني التي تطلب معلومات شخصية أو مالية.",
+                    "ابحث عن علامات التحذير مثل الأخطاء الإملائية أو النحوية أو شعارات الشركات غير الدقيقة.",
+                    "لا تفتح مرفقات البريد الإلكتروني من مرسلين غير معروفين.",
+                    "إذا كان البريد الإلكتروني يحتوي على عرض يبدو جيداً جداً لدرجة يصعب تصديقها، فمن المحتمل أنه كذلك.",
+                    "تحقق من النطاق الرئيسي للروابط وليس فقط الأسماء الفرعية."
+                ],
+                back_to_home: "العودة إلى الصفحة الرئيسية"
+            },
+            en: {
+                nav_home: "Home",
+                nav_url: "URL Checker",
+                nav_email: "Email Checker",
+                nav_assistant: "Emergency Assistant",
+                nav_about: "About",
+                nav_contact: "Contact",
+                nav_login: "Login",
+                guidelines_title: "User Guidelines",
+                guidelines_intro_title: "Introduction",
+                guidelines_intro_text: "Welcome to the Phishing Detection tool. This tool is designed to help you determine if a link or email is suspicious or contains a phishing attempt. Follow the guidelines below for best results.",
+                url_check_title: "URL Checking",
+                url_check_text: "Use this tool to verify the safety of links before clicking or sharing them.",
+                url_check_steps: [
+                    "Navigate to the 'URL Checker' page from the main menu.",
+                    "Paste the link you want to check in the text box.",
+                    "Click on the 'Check URL' button and wait for the check to complete.",
+                    "Read the result and act accordingly."
+                ],
+                url_results_title: "Understanding URL Check Results",
+                url_result_safe: "✅ URL is safe! Safety percentage: 98.50%",
+                url_result_safe_desc: "This means the URL is safe and can be trusted. No risks were detected.",
+                url_result_warning: "⚠️ URL is suspicious! Safety percentage: 92.30%",
+                url_result_warning_desc: "This means there are some suspicious indicators in the URL. Exercise caution before clicking or sharing.",
+                url_result_danger: "⚠️ URL is unsafe! Safety percentage: 75.50%",
+                url_result_danger_desc: "This means the URL is considered harmful by several security engines. Avoid clicking or sharing it.",
+                email_check_title: "Email Checking",
+                email_check_text: "Use this tool to check email content for phishing or scam attempts.",
+                email_check_steps: [
+                    "Navigate to the 'Email Checker' page from the main menu.",
+                    "Paste the suspicious email content into the text box.",
+                    "Click on the 'Check Email' button and wait for the check to complete.",
+                    "Read the result and the associated explanation."
+                ],
+                email_results_title: "Understanding Email Check Results",
+                email_result_safe: "✅ Email is safe! Risk score: 2.10/10",
+                email_result_safe_desc: "This means the email does not contain indicators of fraud or phishing.",
+                email_result_warning: "⚠️ Email may be suspicious! Risk score: 4.50/10",
+                email_result_warning_desc: "This means there are some suspicious indicators in the email. Exercise caution when dealing with it.",
+                email_result_danger: "⚠️ Email is suspicious! Risk score: 6.20/10",
+                email_result_danger_desc: "This means the email contains strong indicators of fraud or phishing. Avoid clicking on links or opening attachments.",
+                email_result_high_danger: "⚠️ Email is highly dangerous! Risk score: 8.70/10",
+                email_result_high_danger_desc: "This means the email is extremely dangerous and is a phishing attempt. Do not interact with it at all and report it to your email provider.",
+                safety_tips_title: "General Cybersecurity Tips",
+                safety_tips_list: [
+                    "Never click on links from unknown sources.",
+                    "Always check the URL carefully before entering any personal or sensitive information.",
+                    "Be cautious of emails requesting personal or financial information.",
+                    "Look for warning signs such as spelling or grammatical errors or inaccurate company logos.",
+                    "Do not open email attachments from unknown senders.",
+                    "If an email contains an offer that seems too good to be true, it probably is.",
+                    "Check the main domain of links, not just the subdomains."
+                ],
+                back_to_home: "Back to Home Page"
+            }
+        };
+
+        // Function to update text based on the selected language
+        function updateTranslations(lang) {
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (translations[lang] && translations[lang][key]) {
+                    // Handle list items separately
+                    if (Array.isArray(translations[lang][key])) {
+                        // Clear existing list items
+                        el.innerHTML = '';
+                        // Create new list items based on the translations
+                        translations[lang][key].forEach(item => {
+                            const li = document.createElement('li');
+                            li.textContent = item;
+                            el.appendChild(li);
+                        });
+                    } else {
+                        // If the element is an input with a placeholder attribute, update it
+                        if (el.placeholder !== undefined && el.placeholder !== "") {
+                            el.placeholder = translations[lang][key];
+                        } else {
+                            el.textContent = translations[lang][key];
+                        }
+                    }
+                }
+            });
+            // Update the HTML language and text direction attributes
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'en') ? 'ltr' : 'rtl';
+        }
+
+        // Listen for changes on the language selector
+        document.getElementById('languageSelect').addEventListener('change', function() {
+            updateTranslations(this.value);
+        });
+
+        // Initialize with the default language (Arabic)
+        updateTranslations(document.getElementById('languageSelect').value);
+    </script>
+
+    <script type="module" src="{{ url_for('static', filename='hover_audio.js') }}"></script>
+</body>
+</html>

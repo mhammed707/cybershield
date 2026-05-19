@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-key="page_title">URL Checker - فحص الروابط</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+    body { background-size: cover; background-attachment: fixed; background-position: center; direction: rtl; }
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center; position: fixed;
+      top: 0; width: 100%; background: rgba(0,0,0,0.7); padding: 15px 40px; z-index: 1000;
+    }
+    .navbar .logo { width: 120px; }
+    .navbar ul { list-style: none; display: flex; gap: 20px; }
+    .navbar ul li a { text-decoration: none; color: white; font-size: 16px; font-weight: bold; }
+    .login-btn {
+      background: white; padding: 8px 15px; border-radius: 20px;
+      font-size: 14px; font-weight: bold; color: #3b3b4f; text-decoration: none;
+    }
+    #languageSelect { margin-left: 20px; padding: 5px; border-radius: 5px; font-size: 14px; }
+    .container {
+      display: block;
+      min-height: calc(100vh - 80px);
+      padding: 150px 20px 40px 20px; /* Pushes content safely below navbar */
+    }
+    .content-box {
+      background: linear-gradient(to right, #3b3b4f, #a2a0b8);
+      padding: 30px; border-radius: 10px; width: 100%; max-width: 550px; text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      margin: 0 auto; /* Center horizontally, container padding handles the top space */
+    }
+    .content-box h1 { color: white; font-size: 20px; margin-bottom: 10px; }
+    .content-box p { color: white; font-size: 14px; margin-bottom: 20px; }
+    .input-box { margin-bottom: 15px; }
+    .input-box input {
+      width: 100%; padding: 12px; border: none; border-radius: 25px;
+      background: white; font-size: 16px; text-align: center;
+    }
+    .btn {
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; padding: 12px; border: none; border-radius: 25px;
+      background: white; font-size: 16px; font-weight: bold; color: #3b3b4f; cursor: pointer;
+    }
+    .btn:hover { background: #e0e0e0; }
+    .btn img { margin-left: 10px; width: 20px; height: 20px; }
+    @media (max-width: 768px) {
+      .content-box { width: 90%; }
+      .navbar { flex-direction: column; padding: 10px 20px; }
+      .navbar ul { flex-direction: column; gap: 10px; }
+      .logo { width: 50px; }
+    }
+    .result-card {
+      border-radius: 14px;
+      overflow: hidden;
+      animation: fadeUp .4s ease;
+      width: 100%;
+      text-align: right;
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(10px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .verdict-badge {
+      padding: 16px 22px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      border-radius: 14px 14px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-details {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+      padding: 18px 22px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: .9rem;
+      gap: 10px;
+    }
+    .detail-label { color: #adb5bd; flex-shrink: 0; }
+    .detail-value { color: #fff; font-weight: 600; word-break: break-all; }
+    .detail-small { font-size: .82rem; color: #ced4da; font-weight: 400; }
+
+    .score-track {
+      height: 6px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 6px;
+      margin: 4px 0 14px;
+      overflow: hidden;
+    }
+    .score-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width .7s ease;
+    }
+
+    .divider { border-color: rgba(255,255,255,0.1); margin: 10px 0; }
+
+    .verdict-malicious .verdict-badge  { background: #c0392b; }
+    .verdict-suspicious .verdict-badge { background: #e67e22; }
+    .verdict-safe .verdict-badge       { background: #27ae60; }
+    .verdict-malicious .result-details  { border-color: rgba(192,57,43,.35); }
+    .verdict-suspicious .result-details { border-color: rgba(230,126,34,.35); }
+    .verdict-safe .result-details       { border-color: rgba(39,174,96,.35); }
+  </style>
+</head>
+<body style="background: url('/static/bg1.png') no-repeat center center fixed; background-size: cover;">
+  <nav class="navbar">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo" />
+    <ul>
+      <li><a href="index.html" data-key="nav_home" data-description="الانتقال إلى الصفحة الرئيسية">الرئيسية</a></li>
+      <li><a href="url_check.html" data-key="nav_url" data-description="فحص الروابط المشبوهة">فحص الروابط</a></li>
+      <li><a href="email.html" data-key="nav_email" data-description="تحليل رسائل البريد الإلكتروني">فحص البريد</a></li>
+      <li><a href="assistant.html" data-key="nav_assistant" data-description="مساعد الطوارئ الذكي">مساعد الطوارئ</a></li>
+      <li><a href="about.html" data-key="nav_about" data-description="معلومات عن الأداة">معلومات</a></li>
+      <li><a href="contactus.html" data-key="nav_contact" data-description="التواصل مع فريق الدعم">اتصل بنا</a></li>
+  </ul>
+    <div>
+      <a id="auth-button" href="login.html" class="login-btn" data-key="nav_login">تسجيل دخول</a>
+      <select id="languageSelect">
+        <option value="ar" selected>العربية</option>
+        <option value="en">English</option>
+      </select>
+      <button id="muteToggle" style="margin-left: 15px; background: none; border: none; cursor: pointer;">
+        <div style="background-color: white; padding: 5px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+            <img id="muteIcon" src="{{ url_for('static', filename='unmute-icon.png') }}" alt="Mute" width="20" height="20" />
+        </div>
+    </button>    
+    </div>
+  </nav>
+  <div class="container">
+    <div class="content-box">
+      <h1 data-key="url_title">فحص الروابط</h1>
+      <p data-key="url_description">
+        قم بإدخال الرابط للتحقق مما إذا كان آمنًا أو مشبوهًا.
+      </p>
+      <div class="input-box">
+        <input type="text" id="urlInput" data-description="أدخل الرابط هنا" placeholder="أدخل الرابط هنا" data-key-placeholder="placeholder_url_input" />
+      </div>
+      <button class="btn" data-description="فحص الرابط" onclick="checkUrl()" data-key="btn_url_check">
+        فحص الرابط
+      </button>
+      <div id="result" class="result"></div>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='auth.js') }}"></script>
+  <script>
+    window.isMuted = false;
+
+    const muteToggleBtn = document.getElementById("muteToggle");
+    const muteIcon = document.getElementById("muteIcon");
+
+    muteToggleBtn.addEventListener("click", () => {
+        window.isMuted = !window.isMuted;
+
+        // Change icon based on state
+        muteIcon.src = window.isMuted ? "mute-icon.png" : "unmute-icon.png";
+        muteIcon.alt = window.isMuted ? "Unmute" : "Mute";
+
+        // Optional: Trigger a custom event if hover_audio.js is listening
+        const event = new CustomEvent("audioToggle", { detail: { isMuted: window.isMuted } });
+        window.dispatchEvent(event);
+    });
+    if (!getCurrentToken()) {
+      alert("يرجى تسجيل الدخول أولاً!");
+      window.location.href = "login.html";
+    }
+    updateAuthButton();
+
+    const translations = {
+      ar: {
+        nav_home: "الرئيسية",
+        nav_url: "فحص الروابط",
+        nav_email: "فحص البريد",
+        nav_assistant: "مساعد الطوارئ",
+        nav_about: "معلومات",
+        nav_contact: "اتصل بنا",
+        nav_login: "تسجيل دخول",
+        page_title: "URL Checker - فحص الروابط",
+        url_title: "فحص الروابط",
+        url_description: "قم بإدخال الرابط للتحقق مما إذا كان آمنًا أو مشبوهًا.",
+        placeholder_url_input: "أدخل الرابط هنا",
+        btn_url_check: "فحص الرابط"
+      },
+      en: {
+        nav_home: "Home",
+        nav_url: "URL Checker",
+        nav_email: "Email Checker",
+        nav_assistant: "Emergency Assistant",
+        nav_about: "About",
+        nav_contact: "Contact",
+        nav_login: "Login",
+        page_title: "URL Checker",
+        url_title: "URL Checker",
+        url_description: "Enter a URL to check if it's safe or suspicious.",
+        placeholder_url_input: "Enter URL here",
+        btn_url_check: "Check URL"
+      }
+    };
+
+    function updateTranslations(lang) {
+      document.querySelectorAll('[data-key]').forEach(el => {
+        const key = el.getAttribute('data-key');
+        if (translations[lang] && translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+      document.querySelectorAll('[data-key-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-key-placeholder');
+        if (translations[lang] && translations[lang][key]) {
+          el.placeholder = translations[lang][key];
+        }
+      });
+      document.documentElement.lang = lang;
+      document.documentElement.dir = (lang === 'en') ? 'ltr' : 'rtl';
+      document.title = translations[lang].page_title;
+    }
+
+    document.getElementById('languageSelect').addEventListener('change', function () {
+      updateTranslations(this.value);
+    });
+    updateTranslations(document.getElementById('languageSelect').value);
+  </script>
+  <script type="module" src="{{ url_for('static', filename='url_check.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='hover_audio.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-key="assistant_title">مساعد الطوارئ الذكي</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-size: cover; 
+            background-attachment: fixed;
+            background-position: center;
+            direction: rtl; 
+            color: white; 
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .navbar { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            position: fixed; 
+            top: 0; 
+            width: 100%; 
+            background: rgba(0,0,0,0.7); 
+            padding: 15px 40px; 
+            z-index: 1000; 
+            backdrop-filter: blur(10px);
+        }
+        .navbar .logo { width: 120px; }
+        .navbar ul { list-style: none; display: flex; gap: 20px; }
+        .navbar ul li a { text-decoration: none; color: white; font-size: 16px; font-weight: bold; transition: 0.3s; padding: 8px 12px; border-radius: 5px; }
+        .navbar ul li a:hover { background: rgba(255,255,255,0.2); }
+        
+        .login-btn { background: white; padding: 8px 15px; border-radius: 20px; font-size: 14px; font-weight: bold; color: #3b3b4f; text-decoration: none; transition: 0.3s; }
+        .login-btn:hover { background: #e0e0e0; transform: scale(1.05); }
+
+        .container { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            padding: 120px 20px 40px; 
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .assistant-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { 
+            font-size: 32px; 
+            margin-bottom: 10px; 
+            text-align: center;
+            background: linear-gradient(45deg, #fff, #a2a0b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #d1d1e0;
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            font-size: 18px;
+            resize: none;
+            height: 150px;
+            transition: 0.3s;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #6c63ff;
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 15px rgba(108, 99, 255, 0.3);
+        }
+
+        .btn-analyze {
+            width: 100%;
+            background: linear-gradient(45deg, #6c63ff, #3b3b4f);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.4);
+        }
+
+        .result-section {
+            margin-top: 40px;
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .advice-card {
+            background: rgba(108, 99, 255, 0.1);
+            border-right: 5px solid #6c63ff;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        .advice-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .advice-icon {
+            font-size: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .advice-card h2 {
+            font-size: 22px;
+            color: #fff;
+        }
+
+        .advice-list {
+            list-style: none;
+        }
+
+        .advice-list li {
+            position: relative;
+            padding-right: 30px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            font-size: 17px;
+        }
+
+        .advice-list li::before {
+            content: '⚠️';
+            position: absolute;
+            right: 0;
+            top: 2px;
+        }
+
+        #languageSelect { margin-left: 20px; padding: 5px; border-radius: 5px; font-size: 14px; background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); }
+
+        /* LTR adjustments */
+        html[lang="en"] body { direction: ltr; }
+        html[lang="en"] .advice-card { border-right: none; border-left: 5px solid #6c63ff; }
+        html[lang="en"] .advice-list li { padding-right: 0; padding-left: 30px; }
+        html[lang="en"] .advice-list li::before { right: auto; left: 0; }
+
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; padding: 10px 20px; }
+            .navbar ul { flex-direction: column; gap: 10px; text-align: center; margin-top: 10px; display: none; }
+            .navbar ul.active { display: flex; }
+            .container { padding-top: 160px; }
+            .assistant-card { padding: 25px; }
+            h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body style="background: url('/static/bg1.png') no-repeat center center fixed; background-size: cover;">
+    <nav class="navbar">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo">
+        <ul>
+            <li><a href="index.html" data-key="nav_home">الرئيسية</a></li>
+            <li><a href="url_check.html" data-key="nav_url">فحص الروابط</a></li>
+            <li><a href="email.html" data-key="nav_email">فحص البريد</a></li>
+            <li><a href="assistant.html" data-key="nav_assistant" style="color: #6c63ff;">مساعد الطوارئ</a></li>
+            <li><a href="about.html" data-key="nav_about">معلومات</a></li>
+            <li><a href="contactus.html" data-key="nav_contact">اتصل بنا</a></li>
+        </ul>
+        <div>
+            <a id="auth-button" href="login.html" class="login-btn" data-key="nav_login">تسجيل دخول</a>
+            <select id="languageSelect">
+                <option value="ar" selected>العربية</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="assistant-card">
+            <h1 data-key="assistant_title">مساعد الطوارئ الذكي</h1>
+            <p class="subtitle" data-key="assistant_subtitle">أخبرني ماذا حدث معك، وسأعطيك خطوات التصرف السليم فوراً.</p>
+            
+            <div class="input-group">
+                <textarea id="incidentInput" data-key="assistant_placeholder" placeholder="مثال: ضغطت على رابط مشبوه وأدخلت كلمة المرور..."></textarea>
+            </div>
+            
+            <button class="btn-analyze" id="analyzeBtn">
+                <span data-key="assistant_btn">تحليل الموقف والحصول على نصيحة</span>
+                <span class="icon">🔍</span>
+            </button>
+
+            <div class="result-section" id="resultSection">
+                <div class="advice-card">
+                    <div class="advice-header">
+                        <div class="advice-icon" id="adviceIcon">🔑</div>
+                        <h2 id="adviceTitle" data-key="advice_title">خطة الطوارئ المقترحة:</h2>
+                    </div>
+                    <ul class="advice-list" id="adviceList">
+                        <!-- Advice items will be injected here -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='auth.js') }}"></script>
+    <script src="{{ url_for('static', filename='assistant.js') }}"></script>
+    
+    <script>
+        const translations = {
+            ar: {
+                nav_home: "الرئيسية",
+                nav_url: "فحص الروابط",
+                nav_email: "فحص البريد",
+                nav_assistant: "مساعد الطوارئ",
+                nav_about: "معلومات",
+                nav_contact: "اتصل بنا",
+                nav_login: "تسجيل دخول",
+                assistant_title: "مساعد الطوارئ الذكي",
+                assistant_subtitle: "أخبرني ماذا حدث معك، وسأعطيك خطوات التصرف السليم فوراً.",
+                assistant_placeholder: "مثال: ضغطت على رابط مشبوه وأدخلت كلمة المرور...",
+                assistant_btn: "تحليل الموقف والحصول على نصيحة",
+                advice_title: "خطة الطوارئ المقترحة:",
+                advice_general: "نصائح عامة للأمان:"
+            },
+            en: {
+                nav_home: "Home",
+                nav_url: "URL Checker",
+                nav_email: "Email Checker",
+                nav_assistant: "Emergency Assistant",
+                nav_about: "About",
+                nav_contact: "Contact",
+                nav_login: "Login",
+                assistant_title: "Smart Emergency Assistant",
+                assistant_subtitle: "Tell me what happened, and I will give you the right steps to take immediately.",
+                assistant_placeholder: "Example: I clicked a suspicious link and entered my password...",
+                assistant_btn: "Analyze Situation & Get Advice",
+                advice_title: "Suggested Emergency Plan:",
+                advice_general: "General Security Advice:"
+            }
+        };
+
+        function updateTranslations(lang) {
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (translations[lang] && translations[lang][key]) {
+                    if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+                        el.placeholder = translations[lang][key];
+                    } else {
+                        el.textContent = translations[lang][key];
+                    }
+                }
+            });
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'en') ? 'ltr' : 'rtl';
+            
+            // Re-run analysis if results are visible to update language
+            const text = document.getElementById('incidentInput').value;
+            if (text.trim() && document.getElementById('resultSection').style.display === 'block') {
+                performAnalysis();
+            }
+        }
+
+        document.getElementById('languageSelect').addEventListener('change', function() {
+            updateTranslations(this.value);
+        });
+
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resultSection = document.getElementById('resultSection');
+        const adviceList = document.getElementById('adviceList');
+        const adviceIcon = document.getElementById('adviceIcon');
+        const incidentInput = document.getElementById('incidentInput');
+
+        function performAnalysis() {
+            const text = incidentInput.value;
+            const lang = document.getElementById('languageSelect').value;
+            
+            console.log("Button clicked. Text:", text, "Lang:", lang);
+            
+            if (!text.trim()) return;
+
+            const result = window.analyzeIncident(text, lang);
+            console.log("Analysis Result:", result);
+            
+            // Update UI
+            adviceIcon.textContent = result.icon;
+            
+            // Update the title based on whether a match was found
+            const adviceTitle = document.getElementById('adviceTitle');
+            if (result.found) {
+                adviceTitle.textContent = translations[lang].advice_title;
+            } else {
+                adviceTitle.textContent = translations[lang].advice_general;
+            }
+
+            adviceList.innerHTML = '';
+            
+            result.advice.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                adviceList.appendChild(li);
+            });
+
+            resultSection.style.display = 'block';
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        analyzeBtn.addEventListener('click', performAnalysis);
+
+        // Initial setup
+        updateAuthButton();
+        updateTranslations('ar');
+    </script>
+</body>
+</html>

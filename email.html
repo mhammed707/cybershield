@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-key="page_title">فحص البريد الإلكتروني</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+    body { background-size: cover; background-attachment: fixed; background-position: center; direction: rtl; }
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center; position: fixed;
+      top: 0; width: 100%; background: rgba(0,0,0,0.7); padding: 15px 40px; z-index: 1000;
+    }
+    .navbar .logo { width: 120px; }
+    .navbar ul { list-style: none; display: flex; gap: 20px; }
+    .navbar ul li a { text-decoration: none; color: white; font-size: 16px; font-weight: bold; transition: 0.3s; padding: 8px 12px; border-radius: 5px; }
+    .navbar ul li a:hover { background: rgba(255,255,255,0.2); }
+    .login-btn {
+      background: white; padding: 8px 15px; border-radius: 20px;
+      font-size: 14px; font-weight: bold; color: #3b3b4f; text-decoration: none;
+      transition: 0.3s; box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+    }
+    .login-btn:hover { background: #e0e0e0; transform: scale(1.05); }
+    #languageSelect { margin-left: 20px; padding: 5px; border-radius: 5px; font-size: 14px; }
+    .container {
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; padding: 120px 20px 40px;
+    }
+    .content-box {
+      background: linear-gradient(to right, #3b3b4f, #a2a0b8);
+      padding: 30px; border-radius: 10px; width: 100%; max-width: 480px; text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .content-box h1 { color: white; font-size: 20px; margin-bottom: 10px; }
+    .content-box p { color: white; font-size: 14px; margin-bottom: 20px; }
+    .input-box { margin-bottom: 15px; }
+    .input-box input {
+      width: 100%; padding: 12px; border: none; border-radius: 25px;
+      background: white; font-size: 16px; text-align: center;
+    }
+    .btn {
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; padding: 12px; border: none; border-radius: 25px;
+      background: white; font-size: 16px; font-weight: bold; color: #3b3b4f; cursor: pointer;
+      transition: 0.3s; box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+    }
+    .btn:hover { background: #e0e0e0; transform: scale(1.02); }
+    .btn img { margin-left: 10px; width: 20px; height: 20px; }
+    #result { margin-top: 20px; font-size: 15px; text-align: center; }
+    .safe { color: #4CAF50; font-weight: bold; }
+    .warning { color: #ff9900; font-weight: bold; }
+    .danger { color: #ff4444; font-weight: bold; }
+    .high-danger { color: #ff0000; font-weight: bold; }
+    .loading { color: #aaa; }
+    .reasons-container { margin-top: 12px; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 10px; text-align: right; }
+    .reasons-container h4 { color: #ddd; font-size: 13px; margin-bottom: 6px; }
+    .reasons-container ul { padding-right: 18px; }
+    .reasons-container ul li { color: #ccc; font-size: 13px; margin-bottom: 4px; }
+    .audio-container { margin-top: 10px; }
+    .audio-loading { color: #aaa; font-size: 13px; }
+    .audio-error { color: #ff6b6b; font-size: 13px; }
+    @media (max-width: 768px) {
+      .content-box { width: 90%; }
+      .navbar { flex-direction: column; padding: 10px 20px; }
+      .navbar ul { flex-direction: column; gap: 10px; }
+      .logo { width: 50px; }
+    }
+  </style>
+</head>
+<body style="background: url('/static/bg1.png') no-repeat center center fixed; background-size: cover;">
+  <nav class="navbar">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo" />
+    <ul>
+      <li><a href="index.html" data-key="nav_home" data-description="الانتقال إلى الصفحة الرئيسية">الرئيسية</a></li>
+      <li><a href="url_check.html" data-key="nav_url" data-description="فحص الروابط المشبوهة">فحص الروابط</a></li>
+      <li><a href="email.html" data-key="nav_email" data-description="تحليل رسائل البريد الإلكتروني">فحص البريد</a></li>
+      <li><a href="assistant.html" data-key="nav_assistant" data-description="مساعد الطوارئ الذكي">مساعد الطوارئ</a></li>
+      <li><a href="about.html" data-key="nav_about" data-description="معلومات عن الأداة">معلومات</a></li>
+      <li><a href="contactus.html" data-key="nav_contact" data-description="التواصل مع فريق الدعم">اتصل بنا</a></li>
+    </ul>
+    <div>
+      <a id="auth-button" href="login.html" class="login-btn" data-key="nav_login">تسجيل دخول</a>
+      <select id="languageSelect">
+        <option value="ar" selected>العربية</option>
+        <option value="en">English</option>
+      </select>
+      <button id="muteToggle" style="margin-left: 15px; background: none; border: none; cursor: pointer;">
+        <div style="background-color: white; padding: 5px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+            <img id="muteIcon" src="{{ url_for('static', filename='unmute-icon.png') }}" alt="Mute" width="20" height="20" />
+        </div>
+      </button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="content-box">
+      <h1 data-key="email_title">فحص البريد الإلكتروني</h1>
+      <p data-key="email_description">
+        قم بإدخال عنوان البريد الإلكتروني للتحقق مما إذا كان بريدًا مزعجًا أو آمنًا.
+      </p>
+      <div class="input-box">
+        <input type="email" id="emailInput" data-description="أدخل البريد الإلكتروني هنا"
+               placeholder="أدخل البريد الإلكتروني هنا" data-key-placeholder="placeholder_email_input" />
+      </div>
+      <button class="btn" data-description="فحص البريد الإلكتروني" onclick="checkSpam()" data-key="btn_email_check">
+        <img src="{{ url_for('static', filename='email.png') }}" alt="email icon" />
+        فحص البريد الإلكتروني
+      </button>
+      <div id="result" class="result"></div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='auth.js') }}"></script>
+  <script>
+    window.isMuted = false;
+
+    const muteToggleBtn = document.getElementById("muteToggle");
+    const muteIcon = document.getElementById("muteIcon");
+
+    muteToggleBtn.addEventListener("click", () => {
+        window.isMuted = !window.isMuted;
+        muteIcon.src = window.isMuted
+          ? "{{ url_for('static', filename='mute-icon.png') }}"
+          : "{{ url_for('static', filename='unmute-icon.png') }}";
+        muteIcon.alt = window.isMuted ? "Unmute" : "Mute";
+        const event = new CustomEvent("audioToggle", { detail: { isMuted: window.isMuted } });
+        window.dispatchEvent(event);
+    });
+
+    if (!getCurrentToken()) {
+      alert("يرجى تسجيل الدخول أولاً!");
+      window.location.href = "login.html";
+    }
+    updateAuthButton();
+
+    const translations = {
+      ar: {
+        nav_home: "الرئيسية",
+        nav_url: "فحص الروابط",
+        nav_email: "فحص البريد",
+        nav_assistant: "مساعد الطوارئ",
+        nav_about: "معلومات",
+        nav_contact: "اتصل بنا",
+        nav_login: "تسجيل دخول",
+        page_title: "فحص البريد الإلكتروني",
+        email_title: "فحص البريد الإلكتروني",
+        email_description: "قم بإدخال عنوان البريد الإلكتروني للتحقق مما إذا كان بريدًا مزعجًا أو آمنًا.",
+        placeholder_email_input: "أدخل البريد الإلكتروني هنا",
+        btn_email_check: "فحص البريد الإلكتروني"
+      },
+      en: {
+        nav_home: "Home",
+        nav_url: "URL Checker",
+        nav_email: "Email Checker",
+        nav_assistant: "Emergency Assistant",
+        nav_about: "About",
+        nav_contact: "Contact",
+        nav_login: "Login",
+        page_title: "Email Checker",
+        email_title: "Email Checker",
+        email_description: "Enter an email address to check if it is spam or safe.",
+        placeholder_email_input: "Enter email here",
+        btn_email_check: "Check Email"
+      }
+    };
+
+    function updateTranslations(lang) {
+      document.querySelectorAll('[data-key]').forEach(el => {
+        const key = el.getAttribute('data-key');
+        if (translations[lang] && translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+      document.querySelectorAll('[data-key-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-key-placeholder');
+        if (translations[lang] && translations[lang][key]) {
+          el.placeholder = translations[lang][key];
+        }
+      });
+      document.documentElement.lang = lang;
+      document.documentElement.dir = (lang === 'en') ? 'ltr' : 'rtl';
+      document.title = translations[lang].page_title;
+    }
+
+    document.getElementById('languageSelect').addEventListener('change', function () {
+      updateTranslations(this.value);
+    });
+    updateTranslations(document.getElementById('languageSelect').value);
+  </script>
+  <script type="module" src="{{ url_for('static', filename='api.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='email_check.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='hover_audio.js') }}"></script>
+</body>
+</html>

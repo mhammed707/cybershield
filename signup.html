@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-key="page_title">إنشاء حساب</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+    body { background: url('{{ url_for('static', filename='bg1.png') }}') no-repeat center center fixed; background-size: cover; direction: rtl; }
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 15px 40px; background: rgba(0,0,0,0.7);
+    }
+    .navbar .logo { width: 120px; }
+    .navbar ul { list-style: none; display: flex; gap: 20px; }
+    .navbar ul li a { text-decoration: none; color: white; font-size: 16px; font-weight: bold; }
+    #languageSelect { margin-left: 20px; padding: 5px; border-radius: 5px; font-size: 14px; }
+    .container {
+      display: flex; justify-content: center; align-items: center;
+      height: calc(100vh - 80px); margin-top: 80px;
+    }
+    .form-box {
+      background: linear-gradient(to right, #3b3b4f, #a2a0b8);
+      padding: 30px; border-radius: 10px; width: 340px; text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .form-box h2 { color: white; margin-bottom: 20px; font-size: 22px; }
+    .input-box { margin-bottom: 15px; }
+    .input-box input {
+      width: 100%; padding: 12px; border: none; border-radius: 25px;
+      background: white; font-size: 16px; text-align: center;
+    }
+    .submit-button {
+      width: 100%; padding: 12px; border: none; border-radius: 25px;
+      background: #ffffff; font-size: 16px; font-weight: bold; color: #3b3b4f; cursor: pointer;
+    }
+    .submit-button:hover { background: #e0e0e0; }
+    .logo { position: absolute; top: 20px; right: 20px; width: 80px; }
+    @media (max-width: 768px) {
+      .form-box { width: 90%; }
+      .navbar { flex-direction: column; padding: 10px 20px; }
+      .navbar ul { flex-direction: column; gap: 10px; }
+      .logo { width: 60px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo" />
+    <ul>
+      <li><a href="index.html" data-key="nav_home" data-description="الانتقال إلى الصفحة الرئيسية">الرئيسية</a></li>
+      <li><a href="login.html" data-key="nav_login" data-description="تسجيل الدخول">تسجيل دخول</a></li>
+      <li><a href="signup.html" data-key="nav_signup" data-description="انشاء الحساب">إنشاء حساب</a></li>
+    </ul>
+    <div>
+      <select id="languageSelect">
+        <option value="ar" selected>العربية</option>
+        <option value="en">English</option>
+      </select>
+      <button id="muteToggle" style="margin-left: 15px; background: none; border: none; cursor: pointer;">
+        <div style="background-color: white; padding: 5px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+            <img id="muteIcon" src="{{ url_for('static', filename='unmute-icon.png') }}" alt="Mute" width="20" height="20" />
+        </div>
+    </button>    
+    </div>
+  </nav>
+  <div class="container">
+    <div class="form-box">
+      <h2 data-key="signup_title" data-description="عنوان صفحة إنشاء الحساب">إنشاء حساب</h2>
+
+      <div class="input-box">
+        <input type="text" id="fullname" placeholder="الاسم الكامل" data-key-placeholder="placeholder_fullname" data-description="حقل إدخال الاسم الكامل للمستخدم" required />
+      </div>
+      
+      <div class="input-box">
+        <input type="email" id="email" placeholder="البريد الإلكتروني" data-key-placeholder="placeholder_email" data-description="حقل إدخال البريد الإلكتروني للمستخدم" required />
+      </div>
+      
+      <div class="input-box">
+        <input type="text" id="phone" placeholder="رقم الهاتف" data-key-placeholder="placeholder_phone" data-description="حقل إدخال رقم الهاتف للمستخدم" required />
+      </div>
+      
+      <div class="input-box">
+        <input type="password" id="password" placeholder="كلمة المرور" data-key-placeholder="placeholder_password" data-description="حقل إدخال كلمة المرور للمستخدم" required />
+      </div>
+      
+      <div class="input-box">
+        <input type="password" id="confirm-password" placeholder="تأكيد كلمة المرور" data-key-placeholder="placeholder_confirm" data-description="حقل تأكيد كلمة المرور المدخلة" required />
+      </div>
+      
+      <button class="submit-button" onclick="signup()" data-key="btn_signup" data-description="زر لإنشاء حساب جديد">إنشاء الحساب</button>
+      
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='auth.js') }}"></script>
+  <script>
+    window.isMuted = false;
+
+    const muteToggleBtn = document.getElementById("muteToggle");
+    const muteIcon = document.getElementById("muteIcon");
+
+    muteToggleBtn.addEventListener("click", () => {
+        window.isMuted = !window.isMuted;
+
+        // Change icon based on state
+        muteIcon.src = window.isMuted ? "mute-icon.png" : "unmute-icon.png";
+        muteIcon.alt = window.isMuted ? "Unmute" : "Mute";
+
+        // Optional: Trigger a custom event if hover_audio.js is listening
+        const event = new CustomEvent("audioToggle", { detail: { isMuted: window.isMuted } });
+        window.dispatchEvent(event);
+    });
+    async function signup() {
+      const fullName = document.getElementById("fullname").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const confirmPassword = document.getElementById("confirm-password").value.trim();
+      if (fullName === "" || email === "" || phone === "" || password === "" || confirmPassword === "") {
+        alert("يرجى ملء جميع الحقول المطلوبة!");
+        return;
+      }
+      if (password !== confirmPassword) {
+        alert("كلمات المرور غير متطابقة!");
+        return;
+      }
+      const users = getUsers();
+      const existingUser = users.find(user => user.email === email);
+      if (existingUser) {
+        alert("البريد الإلكتروني مسجل بالفعل!");
+        return;
+      }
+      const hashedPassword = await hashPassword(password);
+      const token = generateToken(32);
+      const newUser = { fullName, email, phone, password: hashedPassword, token };
+      users.push(newUser);
+      saveUsers(users);
+      alert("تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول.");
+      window.location.href = "login.html";
+    }
+
+    const translations = {
+      ar: {
+        nav_home: "الرئيسية",
+        nav_login: "تسجيل دخول",
+        nav_signup: "إنشاء حساب",
+        page_title: "إنشاء حساب",
+        signup_title: "إنشاء حساب",
+        placeholder_fullname: "الاسم الكامل",
+        placeholder_email: "البريد الإلكتروني",
+        placeholder_phone: "رقم الهاتف",
+        placeholder_password: "كلمة المرور",
+        placeholder_confirm: "تأكيد كلمة المرور",
+        btn_signup: "إنشاء الحساب"
+      },
+      en: {
+        nav_home: "Home",
+        nav_login: "Login",
+        nav_signup: "Create Account",
+        page_title: "Create Account",
+        signup_title: "Create Account",
+        placeholder_fullname: "Full Name",
+        placeholder_email: "Email",
+        placeholder_phone: "Phone Number",
+        placeholder_password: "Password",
+        placeholder_confirm: "Confirm Password",
+        btn_signup: "Create Account"
+      }
+    };
+
+    function updateTranslations(lang) {
+      document.querySelectorAll('[data-key]').forEach(el => {
+        const key = el.getAttribute('data-key');
+        if (translations[lang] && translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+      document.querySelectorAll('[data-key-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-key-placeholder');
+        if (translations[lang] && translations[lang][key]) {
+          el.placeholder = translations[lang][key];
+        }
+      });
+      document.documentElement.lang = lang;
+      document.documentElement.dir = (lang === 'en') ? 'ltr' : 'rtl';
+      document.title = translations[lang].page_title;
+    }
+
+    document.getElementById('languageSelect').addEventListener('change', function () {
+      updateTranslations(this.value);
+    });
+    updateTranslations(document.getElementById('languageSelect').value);
+  </script>
+</body>
+</html>
